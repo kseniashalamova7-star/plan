@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>План май 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F8F9FA; color: #1a1a1a; font-size: 14px; }
+  .header { background: #1F2937; color: white; padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 18px; font-weight: 600; }
+  .header p { font-size: 12px; opacity: .6; margin-top: 2px; }
+  .scen-btns { display: flex; gap: 8px; }
+  .scen-btn { padding: 7px 18px; font-size: 12px; font-weight: 500; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; cursor: pointer; background: transparent; color: rgba(255,255,255,.7); transition: all .15s; }
+  .scen-btn.active { background: #378ADD; border-color: #378ADD; color: white; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 32px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: white; border-radius: 12px; padding: 16px 20px; border: 0.5px solid #E5E7EB; }
+  .kpi-lbl { font-size: 11px; color: #6B7280; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .kpi-val { font-size: 26px; font-weight: 600; line-height: 1; }
+  .kpi-sub { font-size: 11px; color: #6B7280; margin-top: 5px; }
+  .green { color: #1D9E75; }
+  .red { color: #D85A30; }
+  .blue { color: #185FA5; }
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .card { background: white; border-radius: 12px; padding: 18px 20px; border: 0.5px solid #E5E7EB; }
+  .card-title { font-size: 11px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 11px; color: #6B7280; }
+  .legend span { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .dir-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid #F3F4F6; }
+  .dir-row:last-child { border-bottom: none; }
+  .dir-name { font-size: 12px; color: #6B7280; flex: 1; }
+  .dir-bar-wrap { width: 140px; height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden; }
+  .dir-bar { height: 100%; border-radius: 3px; transition: width .4s ease; }
+  .dir-val { font-size: 13px; font-weight: 600; color: #1a1a1a; min-width: 70px; text-align: right; }
+  .exp-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 0.5px solid #F3F4F6; font-size: 13px; }
+  .exp-row:last-child { border-bottom: none; }
+  .exp-lbl { color: #6B7280; }
+  .exp-val { font-weight: 600; color: #1a1a1a; }
+  .profit-bar { background: linear-gradient(90deg, #1D9E75 0%, #5DCAA5 100%); border-radius: 12px; padding: 20px 28px; display: flex; align-items: center; justify-content: space-between; margin-top: 12px; color: white; }
+  .profit-big { font-size: 32px; font-weight: 700; }
+  .profit-lbl { font-size: 12px; opacity: .8; margin-bottom: 4px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: #EAF3DE; color: #3B6D11; }
+  .badge-red { background: #FCEBEB; color: #A32D2D; }
+  .full-card { grid-column: 1 / -1; }
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .header { flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>План май 2026 — сводный дашборд</h1>
+    <p>Все направления · Английское сценарий MIN · Возвраты 10%</p>
+  </div>
+  <div class="scen-btns">
+    <button class="scen-btn active" onclick="setScen('min',this)">MIN</button>
+    <button class="scen-btn" onclick="setScen('good',this)">GOOD</button>
+    <button class="scen-btn" onclick="setScen('max',this)">МАКС</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-lbl">Выручка gross</div>
+      <div class="kpi-val blue" id="kpi-gross">$433K</div>
+      <div class="kpi-sub">все источники</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Выручка net</div>
+      <div class="kpi-val blue" id="kpi-net">$389K</div>
+      <div class="kpi-sub">после возвратов 10%</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Расходы</div>
+      <div class="kpi-val red" id="kpi-exp">$271K</div>
+      <div class="kpi-sub" id="kpi-exp-sub">трафик MIN $100K</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Прибыль</div>
+      <div class="kpi-val green" id="kpi-profit">$118K</div>
+      <div class="kpi-sub green" id="kpi-margin">рент. 30.5%</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+
+    <div class="card">
+      <div class="card-title">Выручка по направлениям</div>
+      <div id="dir-list">
+        <div class="dir-row"><span class="dir-name">🇬🇧 Английское (трафик)</span><div class="dir-bar-wrap"><div class="dir-bar" id="bar-ang-t" style="background:#378ADD;"></div></div><span class="dir-val" id="val-ang-t">$199K</span></div>
+        <div class="dir-row"><span class="dir-name">🇬🇧 Английское (база)</span><div class="dir-bar-wrap"><div class="dir-bar" id="bar-ang-b" style="background:#85B7EB;"></div></div><span class="dir-val">$166K</span></div>
+        <div class="dir-row"><span class="dir-name">🇬🇧 Английское (SMM+Email)</span><div class="dir-bar-wrap"><div class="dir-bar" style="width:43%;background:#B5D4F4;"></div></div><span class="dir-val">$85K</span></div>
+        <div class="dir-row"><span class="dir-name">📚 Профкурс Дубай</span><div class="dir-bar-wrap"><div class="dir-bar" style="width:30%;background:#7F77DD;"></div></div><span class="dir-val">$59K</span></div>
+        <div class="dir-row"><span class="dir-name">🇹🇷 Турецкое</span><div class="dir-bar-wrap"><div class="dir-bar" style="width:10%;background:#EF9F27;"></div></div><span class="dir-val">$21K</span></div>
+        <div class="dir-row"><span class="dir-name">🇪🇸 Испанское</span><div class="dir-bar-wrap"><div class="dir-bar" style="width:10%;background:#F09595;"></div></div><span class="dir-val">$19.5K</span></div>
+        <div class="dir-row"><span class="dir-name">🇩🇪 Немецкое</span><div class="dir-bar-wrap"><div class="dir-bar" style="width:7%;background:#5DCAA5;"></div></div><span class="dir-val">$13K</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Структура выручки</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#378ADD;"></span>Трафик Англ</span>
+        <span><span class="legend-dot" style="background:#85B7EB;"></span>База Англ</span>
+        <span><span class="legend-dot" style="background:#B5D4F4;"></span>SMM+Email</span>
+        <span><span class="legend-dot" style="background:#7F77DD;"></span>Проф.курс</span>
+        <span><span class="legend-dot" style="background:#5DCAA5;"></span>Нем+Исп+Тур</span>
+      </div>
+      <div style="position:relative;height:220px;">
+        <canvas id="pieChart" role="img" aria-label="Круговая диаграмма структуры выручки по направлениям май 2026">Структура выручки: Трафик Англ, База Англ, SMM Email, Профкурс, другие направления</canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="charts-row">
+
+    <div class="card">
+      <div class="card-title">Расходы по статьям</div>
+      <div class="exp-row"><span class="exp-lbl">ФОТ общий</span><span class="exp-val">$99K</span></div>
+      <div class="exp-row"><span class="exp-lbl">Трафик Английское</span><span class="exp-val" id="exp-ang-traf">$100K</span></div>
+      <div class="exp-row"><span class="exp-lbl">Трафик Турецкое</span><span class="exp-val">$15K</span></div>
+      <div class="exp-row"><span class="exp-lbl">Трафик Испанское</span><span class="exp-val">$9K</span></div>
+      <div class="exp-row"><span class="exp-lbl">Трафик Немецкое</span><span class="exp-val">$8.5K</span></div>
+      <div class="exp-row"><span class="exp-lbl">Трафик Профкурс</span><span class="exp-val">$4.5K</span></div>
+      <div class="exp-row"><span class="exp-lbl">Комиссии</span><span class="exp-val">$20K</span></div>
+      <div class="exp-row"><span class="exp-lbl">Сервисы</span><span class="exp-val">$9K</span></div>
+      <div class="exp-row"><span class="exp-lbl">Прочие</span><span class="exp-val">$6K</span></div>
+      <div class="exp-row" style="border-top:1px solid #E5E7EB;margin-top:4px;padding-top:10px;">
+        <span style="font-weight:600;">Итого</span>
+        <span class="exp-val red" id="exp-total">$271K</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Триалы и продления</div>
+      <div style="position:relative;height:200px;">
+        <canvas id="barChart" role="img" aria-label="Столбчатая диаграмма триалов по направлениям май 2026">Триалы: Английское 4670, Немецкое 293, Испанское 300, Турецкое 982</canvas>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="exp-row"><span class="exp-lbl">База Английское</span><span class="exp-val">3 523 чел · $165K</span></div>
+        <div class="exp-row"><span class="exp-lbl">База Испанское</span><span class="exp-val">68 чел · $4.4K</span></div>
+        <div class="exp-row"><span class="exp-lbl">База Турецкое</span><span class="exp-val">181 чел · $1.2K</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="profit-bar">
+    <div>
+      <div class="profit-lbl">Итоговая прибыль · план <span id="scen-label">MIN</span></div>
+      <div class="profit-big" id="profit-big">$118 741</div>
+    </div>
+    <div style="text-align:center;">
+      <div class="profit-lbl">Рентабельность</div>
+      <div class="profit-big" id="margin-big">30.5%</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="profit-lbl">Net / Расходы</div>
+      <div style="font-size:18px;font-weight:600;" id="net-exp">$389K / $271K</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const scenarios = {
+  min:  { gross: 433046, ret: 43305,  net: 389741, exp: 271000, profit: 118741, margin: 30.47, trafAng: 100000, trafLabel: '$100K' },
+  good: { gross: 504000, ret: 50400,  net: 453600, exp: 326000, profit: 127600, margin: 28.13, trafAng: 159500, trafLabel: '$159.5K' },
+  max:  { gross: 581000, ret: 58100,  net: 522900, exp: 386000, profit: 136900, margin: 26.19, trafAng: 219500, trafLabel: '$219.5K' }
+};
+
+function fmt(n) { return '$' + Math.round(n).toLocaleString('ru-RU').replace(/\s/g, ' '); }
+function fmtK(n) { return n >= 1000 ? '$' + Math.round(n/1000) + 'K' : '$' + Math.round(n); }
+
+let pieChart, barChart;
+
+function setScen(key, btn) {
+  document.querySelectorAll('.scen-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const s = scenarios[key];
+  document.getElementById('kpi-gross').textContent = fmtK(s.gross);
+  document.getElementById('kpi-net').textContent = fmtK(s.net);
+  document.getElementById('kpi-exp').textContent = fmtK(s.exp);
+  document.getElementById('kpi-profit').textContent = fmtK(s.profit);
+  document.getElementById('kpi-margin').textContent = 'рент. ' + s.margin.toFixed(1) + '%';
+  document.getElementById('kpi-exp-sub').textContent = 'трафик ' + {min:'MIN',good:'GOOD',max:'МАКС'}[key] + ' ' + s.trafLabel;
+  document.getElementById('exp-ang-traf').textContent = s.trafLabel;
+  document.getElementById('exp-total').textContent = fmtK(s.exp);
+  document.getElementById('profit-big').textContent = fmt(s.profit);
+  document.getElementById('margin-big').textContent = s.margin.toFixed(1) + '%';
+  document.getElementById('scen-label').textContent = {min:'MIN',good:'GOOD',max:'МАКС'}[key];
+  document.getElementById('net-exp').textContent = fmtK(s.net) + ' / ' + fmtK(s.exp);
+
+  const angT = key === 'min' ? 199373 : key === 'good' ? 260000 : 330000;
+  const maxVal = angT;
+  document.getElementById('bar-ang-t').style.width = '100%';
+  document.getElementById('val-ang-t').textContent = fmtK(angT);
+
+  if (pieChart) {
+    pieChart.data.datasets[0].data = [angT, 165564, 85272, 59890, 47547];
+    pieChart.update();
+  }
+}
+
+window.addEventListener('load', () => {
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  pieChart = new Chart(pieCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Трафик Англ', 'База Англ', 'SMM+Email', 'Проф.курс', 'Нем+Исп+Тур'],
+      datasets: [{
+        data: [199373, 165564, 85272, 59890, 47547],
+        backgroundColor: ['#378ADD','#85B7EB','#B5D4F4','#7F77DD','#5DCAA5'],
+        borderWidth: 2,
+        borderColor: '#ffffff',
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '60%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ' ' + ctx.label + ': ' + fmtK(ctx.raw) + ' (' + Math.round(ctx.raw / 433046 * 100) + '%)'
+          }
+        }
+      }
+    }
+  });
+
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  barChart = new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: ['Англ.', 'Нем.', 'Исп.', 'Тур.'],
+      datasets: [{
+        label: 'Триалы, шт',
+        data: [4670, 293, 300, 982],
+        backgroundColor: ['#378ADD','#5DCAA5','#EF9F27','#E24B4A'],
+        borderWidth: 0,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => ' ' + ctx.raw.toLocaleString() + ' триалов' } }
+      },
+      scales: {
+        y: { grid: { color: '#F3F4F6' }, ticks: { color: '#9CA3AF', font: { size: 11 } } },
+        x: { grid: { display: false }, ticks: { color: '#6B7280', font: { size: 12 } } }
+      }
+    }
+  });
+});
+</script>
+
+</body>
+</html>
